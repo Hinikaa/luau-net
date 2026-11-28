@@ -6,8 +6,8 @@ local RateLimiter = {}
 RateLimiter.__index = RateLimiter
 
 function RateLimiter.new(maxTokens, refillPerSecond)
-	assert(maxTokens > 0, "maxTokens must be positive")
-	assert(refillPerSecond > 0, "refillPerSecond must be positive")
+	assert(type(maxTokens) == "number" and maxTokens > 0, "maxTokens must be positive")
+	assert(type(refillPerSecond) == "number" and refillPerSecond > 0, "refillPerSecond must be positive")
 	return setmetatable({
 		maxTokens = maxTokens,
 		refillPerSecond = refillPerSecond,
@@ -24,17 +24,23 @@ function RateLimiter:_bucket(key, now)
 	return bucket
 end
 
--- now: a monotonically increasing seconds value (os.clock() or tick() on
--- Roblox). Passed in rather than read internally so this stays testable
--- without sleeping in a test suite.
-function RateLimiter:TryConsume(key, now, cost)
-	cost = cost or 1
-	local bucket = self:_bucket(key, now)
+function RateLimiter:_refill(bucket, now)
 	local elapsed = now - bucket.lastRefill
 	if elapsed > 0 then
 		bucket.tokens = math.min(self.maxTokens, bucket.tokens + elapsed * self.refillPerSecond)
 		bucket.lastRefill = now
 	end
+end
+
+-- now: a monotonically increasing seconds value (os.clock() or tick() on
+-- Roblox). Passed in rather than read internally so this stays testable
+-- without sleeping in a test suite.
+function RateLimiter:TryConsume(key, now, cost)
+	now = now or os.clock()
+	cost = cost or 1
+	assert(cost >= 0, "cost must be non-negative")
+	local bucket = self:_bucket(key, now)
+	self:_refill(bucket, now)
 	if bucket.tokens >= cost then
 		bucket.tokens = bucket.tokens - cost
 		return true
@@ -42,8 +48,22 @@ function RateLimiter:TryConsume(key, now, cost)
 	return false
 end
 
+function RateLimiter:Remaining(key, now)
+	now = now or os.clock()
+	local bucket = self.buckets[key]
+	if not bucket then
+		return self.maxTokens
+	end
+	self:_refill(bucket, now)
+	return bucket.tokens
+end
+
 function RateLimiter:Reset(key)
 	self.buckets[key] = nil
+end
+
+function RateLimiter:Clear()
+	self.buckets = {}
 end
 
 return RateLimiter

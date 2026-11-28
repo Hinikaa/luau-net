@@ -1,0 +1,10 @@
+*.rock
+*.rockspec
+luac.out
+.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/
+__pycache__/
+*.pyc
