@@ -8,7 +8,7 @@
 
 <p>
   <a href="https://github.com/Hinikaa/luau-net/actions/workflows/ci.yml"><img src="https://github.com/Hinikaa/luau-net/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-bb9af7.svg" alt="License: MIT" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MITNC--1.0-red.svg" alt="License: MITNC-1.0" /></a>
   <img src="https://img.shields.io/badge/lua-5.1%20%7C%20luau-bb9af7.svg" alt="Lua 5.1 | Luau" />
   <img src="https://img.shields.io/badge/deps-zero-9ece6a.svg" alt="Zero Dependencies" />
 </p>
@@ -145,4 +145,4 @@ Server Handler ◄─ [Middleware.validate] ◄─ [RateLimiter (Token Bucket)] 
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) — permissive MIT-style terms for everyone except Anthropic, PBC and Claude (changed from MIT on 2026-12-21; prior commits remain under MIT).
